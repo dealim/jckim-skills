@@ -48,7 +48,7 @@
     {
       "step": 8,
       "file": "step8-review-and-finish.md",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "step": 9,
@@ -163,6 +163,18 @@
       "decision": "Cause stated in a thinking block before the first edit counts as stated before fixing",
       "why": "three stronger wordings did not move it into visible text",
       "cost_if_wrong": "users do not see the root cause before the fix"
+    },
+    {
+      "step": 8,
+      "decision": "tests/run.sh supports an optional .fixture-setup/setup.sh hook that builds state after the first commit",
+      "why": "the finishing scenario needs a worktree with branch commits",
+      "cost_if_wrong": "remove ~20 lines"
+    },
+    {
+      "step": 8,
+      "decision": "rulings/deferred entries made while finishing use step \"finish\"; defined in template docs/plans/AGENTS.md",
+      "why": "those items belong to no plan step",
+      "cost_if_wrong": "consumers expecting numbers must accept a string"
     }
   ],
   "deferred": [
@@ -225,6 +237,10 @@
     {
       "step": 7,
       "note": "No scenario covers: issue record in a harness repo, stop after 3 failed fixes, asking before a TDD exception, UI screen-scenario rule."
+    },
+    {
+      "step": 8,
+      "note": "Hand-off from finishing to a reviewer subagent via jckim-reviewing-code not exercised in single-skill runs; check in step 9."
     }
   ]
 }

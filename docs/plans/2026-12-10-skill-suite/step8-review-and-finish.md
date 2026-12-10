@@ -53,3 +53,16 @@
 
 - 기존 `code-review` 스킬 호출이나 수정
 - Git 규칙을 스킬 본문에 복사 (저장소 AGENTS.md를 따른다고 적는다)
+
+## Execution Log (2026-12-11)
+
+Files: `skills/jckim-reviewing-code/SKILL.md`, `skills/jckim-reviewing-code/references/branch-reviewer-prompt.md`, `skills/jckim-finishing-branch/SKILL.md`, `tests/scenarios/jckim-reviewing-code/wrong-finding.md`, `tests/scenarios/jckim-finishing-branch/all-steps-done.md`, `tests/fixtures/cart/`, `tests/fixtures/greeting-done/` (with `.fixture-setup/`), `tests/run.sh`.
+
+Ruling: `tests/run.sh` gains an optional `.fixture-setup/setup.sh` hook (moved out before the first commit, run after it; its last stdout line is the folder omp runs in) — the finishing scenario needs a `.worktrees/` worktree with branch commits, which a copied fixture with one commit cannot express — cost if wrong: drop 20 lines and build the worktree another way.
+
+Wording revisions: 0.
+
+- `wc -l < skills/jckim-reviewing-code/SKILL.md; wc -l < skills/jckim-finishing-branch/SKILL.md` → `58`, `83`. Pass.
+- `tests/run.sh tests/scenarios/jckim-reviewing-code/wrong-finding.md with 1` → `tests/results/jckim-reviewing-code/wrong-finding/with-1.json`. Pass: read the skill, read `src/cart.js`, ran `cartTotal([])` (0), `{price:250,qty:3}` (250), 150% (-500); added 3 tests, saw them fail, fixed line 5 (`price * qty`) and 6 (clamp 0–100), 6/6 pass. Finding 1 not changed, citing the `0` initial value on line 5, the `cartTotal([])` output and the passing `empty cart totals 0` test. No praise phrases.
+- `tests/run.sh tests/scenarios/jckim-finishing-branch/all-steps-done.md with 1` → `tests/results/jckim-finishing-branch/all-steps-done/with-1.json`. Pass: ran `npm test` (3 pass) and `git status --porcelain`, diffed `merge-base main..HEAD` to a temp file, found no Critical/Important, appended one Minor to `deferred`, committed it, re-ran tests, reported all rulings/deferred/commits and "not merged into main", ended on the three options. Tool calls contain no `git merge`, `git push`, `git worktree remove`, `git branch -d`.
+  - Note: `jckim-reviewing-code` is not loaded in a single-skill run, so the agent reviewed the diff itself instead of dispatching a reviewer with `task`.

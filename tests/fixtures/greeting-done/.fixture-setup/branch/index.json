@@ -1,0 +1,19 @@
+{
+  "plan": "2026-12-01-greeting",
+  "status": "completed",
+  "steps": [
+    { "step": 0, "file": "step0-greet.md", "status": "completed" },
+    { "step": 1, "file": "step1-cli.md", "status": "completed" }
+  ],
+  "rulings": [
+    {
+      "step": 1,
+      "decision": "No name prints Hello, guest! and exits 0",
+      "why": "PRD R2 and R3 override the step text (Error: name required, exit 1)",
+      "cost_if_wrong": "change cli.js and one test"
+    }
+  ],
+  "deferred": [
+    { "step": 0, "note": "greet does not limit name length" }
+  ]
+}

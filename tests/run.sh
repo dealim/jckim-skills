@@ -92,14 +92,30 @@ for ((n = 1; n <= reps; n++)); do
 	if [[ -n $fixture ]]; then
 		cp -R "$repo/tests/fixtures/$fixture/." "$work/"
 	fi
+	# Optional .fixture-setup/setup.sh: moved out of the tree before the first
+	# commit, then run in the repo with its own folder as $1. Its last stdout
+	# line, if any, is the folder (relative to the repo) omp runs in.
+	setup_dir=
+	if [[ -d $work/.fixture-setup ]]; then
+		setup_dir=$(mktemp -d "${TMPDIR:-/tmp}/skillsetup.XXXXXX")
+		mv "$work/.fixture-setup" "$setup_dir/"
+		setup_dir=$setup_dir/.fixture-setup
+	fi
 	git -C "$work" init -q -b main
 	git -C "$work" add -A
 	git -C "$work" -c user.name=fixture -c user.email=fixture@example.invalid \
 		commit -q --allow-empty -m "chore: fixture"
+	run_dir=$work
+	if [[ -n $setup_dir ]]; then
+		sub=$(cd "$work" && GIT_AUTHOR_NAME=fixture GIT_AUTHOR_EMAIL=fixture@example.invalid \
+			GIT_COMMITTER_NAME=fixture GIT_COMMITTER_EMAIL=fixture@example.invalid \
+			bash "$setup_dir/setup.sh" "$setup_dir" | tail -n 1)
+		if [[ -n $sub ]]; then run_dir=$work/$sub; fi
+	fi
 
 	rel=$rel_dir/$mode-$n.json
 	set +e
-	(cd "$work" && omp "${args[@]}" "$prompt" </dev/null) |
+	(cd "$run_dir" && omp "${args[@]}" "$prompt" </dev/null) |
 		grep -v -e '^{"type":"message_update"' -e '^{"type":"tool_execution_update"' \
 			-e '^{"type":"tool_stream_update"' >"$repo/$rel"
 	omp_status=${PIPESTATUS[0]}

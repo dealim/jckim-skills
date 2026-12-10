@@ -69,6 +69,7 @@ Status values: `pending`, `completed`, `error`, `blocked`.
 - `review`: 리뷰어를 붙일 step에 `true`로 표시합니다. 뒤 step이 이 step의 `Produces`에 기대면 표시합니다. 없으면 `false`로 봅니다.
 - `rulings`: 계획이 틀렸거나 애매해서 실행 중 PRD를 기준으로 내린 결정입니다. 항목 키는 `step`, `decision`, `why`, `cost_if_wrong`입니다.
 - `deferred`: 이번에 고치지 않고 미룬 리뷰 지적(Minor)과 과제입니다. 항목 키는 `step`, `note`입니다.
+- `rulings`와 `deferred`의 `step`은 해당 step 번호입니다. 모든 step이 끝난 뒤 브랜치 마무리 단계에서 생긴 항목은 `"finish"`로 적습니다.
 - 처음 작성할 때 `rulings`와 `deferred`는 빈 배열 `[]`로 둡니다. 별도 기록 파일은 만들지 않고, 커밋 범위는 적지 않고 `git log`에서 읽습니다.
 
 ## Step Template
