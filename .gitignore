@@ -1,22 +1,12 @@
-# Environment Files (Do not commit secrets)
-.env
-.env.local
-.env.*.local
-
-# macOS System Files
+# macOS
 .DS_Store
-.AppleDouble
-.LSOverride
 
-
-# Local logs & temp files
+# Logs & temp files
 *.log
 *.tmp
-scratch/
 
-# Common dependency folders (for node/python)
-node_modules/
-venv/
-.venv/
-dist/
-build/
+# Git worktrees
+.worktrees/
+
+# Behavior test outputs
+tests/results/

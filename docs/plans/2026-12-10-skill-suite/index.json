@@ -2,18 +2,72 @@
   "plan": "2026-12-10-skill-suite",
   "status": "pending",
   "steps": [
-    { "step": 0, "file": "step0-restructure-repo.md", "status": "pending" },
-    { "step": 1, "file": "step1-behaviour-test-runner.md", "status": "pending", "review": true },
-    { "step": 2, "file": "step2-entry-skill-and-extension.md", "status": "pending", "review": true },
-    { "step": 3, "file": "step3-template-format-and-setup.md", "status": "pending", "review": true },
-    { "step": 4, "file": "step4-shaping-requirements.md", "status": "pending" },
-    { "step": 5, "file": "step5-writing-plans.md", "status": "pending" },
-    { "step": 6, "file": "step6-executing-plans.md", "status": "pending" },
-    { "step": 7, "file": "step7-discipline-skills.md", "status": "pending" },
-    { "step": 8, "file": "step8-review-and-finish.md", "status": "pending" },
-    { "step": 9, "file": "step9-end-to-end.md", "status": "pending" },
-    { "step": 10, "file": "step10-remove-old-skills.md", "status": "pending" }
+    {
+      "step": 0,
+      "file": "step0-restructure-repo.md",
+      "status": "completed"
+    },
+    {
+      "step": 1,
+      "file": "step1-behaviour-test-runner.md",
+      "status": "pending",
+      "review": true
+    },
+    {
+      "step": 2,
+      "file": "step2-entry-skill-and-extension.md",
+      "status": "pending",
+      "review": true
+    },
+    {
+      "step": 3,
+      "file": "step3-template-format-and-setup.md",
+      "status": "pending",
+      "review": true
+    },
+    {
+      "step": 4,
+      "file": "step4-shaping-requirements.md",
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "file": "step5-writing-plans.md",
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "file": "step6-executing-plans.md",
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "file": "step7-discipline-skills.md",
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "file": "step8-review-and-finish.md",
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "file": "step9-end-to-end.md",
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "file": "step10-remove-old-skills.md",
+      "status": "pending"
+    }
   ],
-  "rulings": [],
+  "rulings": [
+    {
+      "step": 0,
+      "decision": "Add .gitkeep to extensions/ and tests/",
+      "why": "git cannot track empty folders the step requires",
+      "cost_if_wrong": "delete two files"
+    }
+  ],
   "deferred": []
 }

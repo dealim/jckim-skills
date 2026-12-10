@@ -48,3 +48,12 @@
 
 - 골격 문서의 내용 변경
 - `main` 브랜치에서의 작업, push
+
+## Execution Log
+
+- `ls skills/jckim-setup-harness/template/docs/memory/prd skills/jckim-setup-harness/template/docs/plans` → `AGENTS.md DESIGN.md` / `AGENTS.md TEMPLATE.md`
+- `readlink .../template/CLAUDE.md .../template/GEMINI.md` → `AGENTS.md` (두 줄)
+- `git ls-files AGENTS.md CLAUDE.md GEMINI.md .cursorrules .env.example setup.sh docs/memory | wc -l` → `0`
+- `grep -c 'setup.sh' README.md` → `0`
+- `git log --follow --oneline skills/jckim-setup-harness/template/AGENTS.md | wc -l` → 커밋 전에는 `0` (경로가 아직 기록에 없음). 옮기기 전 `git log --oneline -- AGENTS.md`는 10개이고, staged diff에서 모두 rename(R)으로 잡히므로 커밋 후 재확인 필요.
+- 빈 폴더 유지를 위해 `extensions/.gitkeep`, `tests/.gitkeep` 추가.
