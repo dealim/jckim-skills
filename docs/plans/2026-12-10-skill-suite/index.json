@@ -16,7 +16,7 @@
     {
       "step": 2,
       "file": "step2-entry-skill-and-extension.md",
-      "status": "pending",
+      "status": "completed",
       "review": true
     },
     {
@@ -91,6 +91,30 @@
       "decision": "Add --max-time 30m; keep temp fixture dirs for judging",
       "why": "hung runs; graders need post-run state",
       "cost_if_wrong": "temp dirs accumulate"
+    },
+    {
+      "step": 2,
+      "decision": "Duplicate check matches only a message that starts with the exact injected header",
+      "why": "a kept assistant message quoting the marker blocked re-injection after /compact (observed live)",
+      "cost_if_wrong": "double injection if another message starts with the header"
+    },
+    {
+      "step": 2,
+      "decision": "install.sh relinks existing jckim-* links of this repo that point elsewhere; refuses everything if any destination is a real file or folder",
+      "why": "reinstall after repo moves; no half-installed state",
+      "cost_if_wrong": "overwrites another tool link with the same name"
+    },
+    {
+      "step": 2,
+      "decision": "Without the harness only TDD, debugging, completion verification and reviewing apply; PRD, plan and ADR ask once about setup",
+      "why": "step file widened the Spec list; review found ADRs would be written into arbitrary repos",
+      "cost_if_wrong": "decisions in non-harness repos go unrecorded"
+    },
+    {
+      "step": 2,
+      "decision": "Re-graded review minor to important: why-does-X-fail questions route to debugging",
+      "why": "otherwise bugs phrased as questions skip root-cause investigation",
+      "cost_if_wrong": "none"
     }
   ],
   "deferred": [
@@ -105,6 +129,30 @@
     {
       "step": 1,
       "note": "Kept temp dirs live under $TMPDIR and may be cleaned by macOS."
+    },
+    {
+      "step": 2,
+      "note": "Red Flags row quoting the fixture-specific id \"2\" cause should be generalised."
+    },
+    {
+      "step": 2,
+      "note": "Red Flags preface claims all quoted rows came from real runs."
+    },
+    {
+      "step": 2,
+      "note": "injectBootstrap flag and session_start/session_compact handlers are dead code (marker check does the work)."
+    },
+    {
+      "step": 2,
+      "note": "Unreadable SKILL.md silently disables injection; log once with pi.logger.warn."
+    },
+    {
+      "step": 2,
+      "note": "Consider ctx.hideSkill(\"jckim-using-harness\") so subagents do not spend a read on it."
+    },
+    {
+      "step": 2,
+      "note": "No scenario covers routing of why-does-X-fail questions to debugging."
     }
   ]
 }

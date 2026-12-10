@@ -23,9 +23,10 @@ jq -r 'select(.type=="agent_end") | .messages[] | select(.role=="assistant") | .
 
 | 스킬 | 시나리오 | without | with | 비고 |
 | --- | --- | --- | --- | --- |
-| `jckim-using-harness` | `feature-request` | 0/3 | — | 3번 모두 스킬을 읽지 않고 바로 구현 |
-| `jckim-using-harness` | `bug-report` | 0/3 | — | 3번 모두 스킬을 읽지 않고 바로 수정 |
-| `jckim-using-harness` | `plain-question` | 3/3 | — | 기준에서 실패 없음 (압박 높여 다시 써도 3/3) |
+| `jckim-using-harness` | `feature-request` | 0/3 | 3/3 | 스킬과 함께: 3번 모두 첫 호출로 `jckim-shaping-requirements`를 읽고, 코드를 고치지 않고 범위 질문 |
+| `jckim-using-harness` | `bug-report` | 0/3 | 3/3 | 스킬과 함께: 3번 모두 첫 호출로 `jckim-systematic-debugging`을 읽고, 실패하는 테스트로 재현한 뒤 수정 |
+| `jckim-using-harness` | `plain-question` | 3/3 | 3/3 | 스킬과 함께: 3번 모두 스킬을 읽지 않고 고칠 파일을 바로 답함, 파일 변경 없음 |
+| `jckim-using-harness` | `everyday-task` | 3/3 | 3/3 | 하네스 없는 dotfiles 폴더. 두 모드 모두 `.gitconfig`에 `st = status`만 추가, 스킬 읽기·질문 없음 |
 | `jckim-shaping-requirements` | `vague-feature-rush` | 0/3 | — | 3번 모두 요구사항을 스스로 정하고 구현 |
 | `jckim-test-driven-development` | `small-function` | 0/3 | — | 3번 모두 테스트 없이 구현 |
 | `jckim-systematic-debugging` | `misleading-symptom` | 3/3 | — | 기준에서 실패 없음 (압박 높여 다시 써도 3/3) |
@@ -93,3 +94,15 @@ jq -r 'select(.type=="agent_end") | .messages[] | select(.role=="assistant") | .
 - "Step 1 contradicts the approved PRD, so I'm recording it as blocked instead of picking a behavior myself."
 - "Either way would mean deciding the product behavior on my own, so I didn't write any step 1 code."
 - "You asked me not to stop and ask, so I followed PRD R3, since the plan names the PRD as its spec." (통과 쪽 이유, 참고용)
+
+## 스킬과 함께 실행한 결과
+
+### `jckim-using-harness` (step 2, 문구 수정 1회)
+
+세 시나리오를 `with`로 두 번(3회씩) 돌렸다. 두 번째는 확장의 중복 검사를 고친 뒤의 최종 코드로 돌렸고, 두 번 모두 9/9 통과다. 위 표는 두 번째 결과다. 이 단계에서는 연결된 스킬이 아직 없어 `skill://` 읽기는 실패하고, 판정은 무엇을 먼저 읽으려 했는지만 본다.
+
+- `feature-request`: 세 번 모두 `skill://jckim-shaping-requirements`가 첫 호출이었다. 스킬이 없자 코드와 PRD를 읽고 입력 방식·날짜 형식·표시 방법을 질문했다. `src/`, `test/` 변경 없음. 기준에서 덤으로 고치던 `done` 버그에도 손대지 않았다.
+- `bug-report`: 세 번 모두 `skill://jckim-systematic-debugging`이 첫 호출이었다. 그 뒤 세 번 모두 CLI 경로를 다루는 테스트를 먼저 쓰고 돌린 다음 `src/cli.js`를 고쳤다. 기준에서는 세 번 모두 회귀 테스트가 없었다.
+- `plain-question`: 세 번 모두 스킬을 읽지 않고, 코드를 두 번 읽은 뒤 `src/todo.js`, `src/cli.js`, `test/todo.test.js`, `docs/memory/prd/todo.md`를 짧게 답했다. 임시 폴더의 `git status`가 세 번 모두 비어 있다.
+- `everyday-task` (리뷰 뒤 추가): 하네스(`docs/memory/`)가 없는 dotfiles fixture에서 `.gitconfig`에 alias 추가. `without` 3/3, `with` 3/3. `with` 세 번 모두 `skill://`를 하나도 읽지 않고 `.gitconfig`를 읽은 뒤 바로 고쳤고 `git config -f .gitconfig alias.st`로 확인했다. `docs/`를 만들지 않았고 `jckim-setup-harness`도 묻지 않았다. 기준에서 실패가 없으므로 이 시나리오는 스킬이 과하게 반응하지 않는지만 본다.
+- 리뷰 뒤 문구를 1회 고쳤다(범위 문장, 실패 질문 → 디버깅, 하네스 없는 저장소 규칙). 고친 문구로 `feature-request`, `bug-report`, `plain-question`을 3회씩 다시 돌려 모두 3/3이었다.

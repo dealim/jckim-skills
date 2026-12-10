@@ -1,0 +1,7 @@
+[user]
+	name = Example User
+	email = user@example.invalid
+[init]
+	defaultBranch = main
+[alias]
+	co = checkout
