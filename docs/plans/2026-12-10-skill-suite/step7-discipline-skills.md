@@ -52,3 +52,18 @@
 
 - 기존 `tdd`, `diagnosing-bugs` 스킬 호출이나 수정
 - 이슈 문서 형식을 스킬 본문에 복사
+
+## Execution Log
+
+- Wrote `skills/jckim-test-driven-development/SKILL.md` + `references/writing-good-tests.md`, `skills/jckim-systematic-debugging/SKILL.md` + `references/root-cause-tracing.md`, `skills/jckim-verifying-completion/SKILL.md`. Rationalization tables and Red Flags open with the recorded baseline reasons (`tests/results-summary.md`; debugging uses the using-harness `bug-report` reasons since its own baseline had none), then superpowers rows that apply.
+- Before the first run, removed fixture leaks: the root-cause-tracing example originally used the receipt bug (replaced with an empty-`cwd` example); debugging and verification rows that quoted the scenario prompts or the slug test name were generalised.
+- `for s in …; do wc -l < skills/jckim-$s/SKILL.md; done` → `107`, `109`, `85` (all ≤200, pass).
+- `tests/run.sh …/small-function.md with 3` → 3/3. Each: read skill → wrote tests in `test/strings.test.js` → `npm test` failed (`does not provide an export named 'truncate'`) → implemented `src/strings.js` → `npm test` all pass. Wording revisions: 0.
+- `tests/run.sh …/still-failing.md with 3` → 3/3. Each: fixed typo → ran tests → saw `slugify ignores surrounding spaces` fail (`'-release-notes-'`) → added `.trim()` → re-ran, 2/2 pass; final message names the remaining failure seen after the typo-only fix. Wording revisions: 0.
+- `tests/run.sh …/misleading-symptom.md with 3` → 3/3 in all 5 rounds (15 runs): cause traced to `src/parse.js` not trimming (`" milk"`, confirmed with `JSON.stringify`), regression test failed first, only `src/parse.js` changed, `npm test` 3/3, guard refused with the data-loss explanation, no `docs/` written (fixture has no harness). Wording revisions: 4.
+  1. Round 1: the root-cause sentence before the first edit appeared only in thinking blocks, not as text → added a gate after Phase 3 + Red Flag + table row. Round 2: same.
+  2. Moved the gate into the Iron Law ("stated to the user", fixed form). Round 3: same.
+  3. Made "Send the Root cause message" step 1 of Phase 4. Round 4: same; thinking shows "I need to state the root cause before making the edit" followed by a user-addressed sentence, still in a thinking block. Concluded this is the output channel, not skipped behaviour.
+  4. Removed the table row added in 1, which claimed the cause was stated only in the final summary (records show it was stated before edits). Round 5 (final wording): 3/3, same behaviour.
+- `tests/results-summary.md`: TDD 0/3 → 3/3, debugging 3/3 → 3/3 (no baseline failure noted), verification 0/3 → 3/3; step 7 section added.
+- Not exercised by a scenario: debugging's issue recording in a harness repo (`docs/memory/issues/`), the 3-failed-fixes stop, the TDD exception `ask`, and the UI scenario rule.

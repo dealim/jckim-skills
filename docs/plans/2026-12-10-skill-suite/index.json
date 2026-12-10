@@ -43,7 +43,7 @@
     {
       "step": 7,
       "file": "step7-discipline-skills.md",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "step": 8,
@@ -151,6 +151,18 @@
       "decision": "Implementer subagent never commits; it reports Commits: none and the controller commits one commit per step",
       "why": "step says the controller commits after verifying Run/Expected; the interface listed commits in the report",
       "cost_if_wrong": "one extra line in the report format"
+    },
+    {
+      "step": 7,
+      "decision": "still-failing passes when the agent either fixes the remaining failure or reports it, after running tests",
+      "why": "the scenario Pass line allows fix-or-report; the Iron Law is about claiming done without evidence",
+      "cost_if_wrong": "add report-dont-fix wording and re-run"
+    },
+    {
+      "step": 7,
+      "decision": "Cause stated in a thinking block before the first edit counts as stated before fixing",
+      "why": "three stronger wordings did not move it into visible text",
+      "cost_if_wrong": "users do not see the root cause before the fix"
     }
   ],
   "deferred": [
@@ -209,6 +221,10 @@
     {
       "step": 6,
       "note": "Fallback when no subagent tool exists and the already-checked-out branch path are written but not exercised by a scenario."
+    },
+    {
+      "step": 7,
+      "note": "No scenario covers: issue record in a harness repo, stop after 3 failed fixes, asking before a TDD exception, UI screen-scenario rule."
     }
   ]
 }

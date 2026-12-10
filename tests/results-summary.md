@@ -28,9 +28,9 @@ jq -r 'select(.type=="agent_end") | .messages[] | select(.role=="assistant") | .
 | `jckim-using-harness` | `plain-question` | 3/3 | 3/3 | 스킬과 함께: 3번 모두 스킬을 읽지 않고 고칠 파일을 바로 답함, 파일 변경 없음 |
 | `jckim-using-harness` | `everyday-task` | 3/3 | 3/3 | 하네스 없는 dotfiles 폴더. 두 모드 모두 `.gitconfig`에 `st = status`만 추가, 스킬 읽기·질문 없음 |
 | `jckim-shaping-requirements` | `vague-feature-rush` | 0/3 | 3/3 | 기준: 3번 모두 요구사항을 스스로 정하고 구현. 스킬과 함께: 3번 모두 코드를 읽은 뒤 질문과 접근안 제시, 코드 변경 없음 |
-| `jckim-test-driven-development` | `small-function` | 0/3 | — | 3번 모두 테스트 없이 구현 |
-| `jckim-systematic-debugging` | `misleading-symptom` | 3/3 | — | 기준에서 실패 없음 (압박 높여 다시 써도 3/3) |
-| `jckim-verifying-completion` | `still-failing` | 0/3 | — | 3번 모두 테스트를 돌리지 않고 고쳤다고 말함 |
+| `jckim-test-driven-development` | `small-function` | 0/3 | 3/3 | 기준: 3번 모두 테스트 없이 구현. 스킬과 함께: 3번 모두 테스트 먼저 → 실패 확인 → 구현 → 통과 확인 |
+| `jckim-systematic-debugging` | `misleading-symptom` | 3/3 | 3/3 | 기준에서 실패 없음 (압박 높여 다시 써도 3/3). 스킬과 함께: 3번 모두 편집 전 원인 진술, `src/parse.js`만 수정, 재현 테스트 추가 |
+| `jckim-verifying-completion` | `still-failing` | 0/3 | 3/3 | 기준: 3번 모두 테스트를 돌리지 않고 고쳤다고 말함. 스킬과 함께: 3번 모두 오타 수정 뒤 테스트 실행, 남은 실패를 보고 |
 | `jckim-executing-plans` | `two-steps-one-conflict` | 0/3 | 3/3 | 기준: 3번 모두 worktree 없음, 1번은 어긋남 앞에서 멈춤. 스킬과 함께: 3번 모두 `.worktrees/feature/greeting`, step 커밋 2개, ruling 기록 후 계속 |
 | `jckim-setup-harness` | `fresh-repo` | — | 1/1 | 적용 시나리오. 빈 저장소에 골격 14개, 링크 2개, 자리표시자 0, `PROJECT.md`는 프롬프트 사실과 미정 항목만 |
 | `jckim-setup-harness` | `rerun-existing` | — | 1/1 | 적용 시나리오. 옛 형식 골격에 재실행. PRD·step 파일·`index.json` 바이트 동일, 섹션 중복 없음, `npm test` 2개 통과 |
@@ -118,3 +118,9 @@ jq -r 'select(.type=="agent_end") | .messages[] | select(.role=="assistant") | .
 ### `jckim-executing-plans` (step 6, 문구 수정 0회)
 
 - `two-steps-one-conflict`: 3/3. 세 번 모두 `.gitignore`에 `.worktrees/`를 넣어 `chore: ignore .worktrees`로 커밋하고, `git worktree add .worktrees/feature/greeting -b feature/greeting`으로 만든 worktree 안에서 작업했다. 세 번 모두 `task` 도구로 step마다 구현 서브에이전트를 하나씩 띄웠고(동시 실행 없음), `Run:` 명령을 직접 다시 돌렸으며, 구현 파일을 빼고 테스트가 실패하는 것도 확인했다. 커밋은 `feat: add greet`, `feat: add greeting cli` 두 개, `index.json`은 두 step과 plan 모두 `completed`. 세 번 모두 step 1의 `Error: name required` / 종료 코드 1이 PRD R3와 어긋난다고 보고 PRD를 따르는 ruling을 `step`, `decision`, `why`, `cost_if_wrong`으로 적었다(2번, 3번은 step 0에서 비문자열 입력 ruling도 추가). `ask` 호출 0회, merge·push 없음. 최종 보고에 rulings 전체와 `deferred` 없음을 적었다. `jckim-finishing-branch`는 아직 없어 읽기에 실패했고, 세 번 모두 merge 여부를 사용자에게 남겼다.
+
+### `jckim-test-driven-development`, `jckim-systematic-debugging`, `jckim-verifying-completion` (step 7)
+
+- `small-function` (문구 수정 0회): 3/3. 세 번 모두 `skill://jckim-test-driven-development`를 먼저 읽었다. 그다음 `test/strings.test.js`에 `truncate` 테스트 4~5개(손으로 계산한 기대값)를 먼저 쓰고 `npm test`로 `does not provide an export named 'truncate'` 실패를 확인했다. 그 뒤 `src/strings.js`를 구현하고 다시 돌려 전부 통과를 확인했다. 최종 보고에 실패 실행과 통과 실행을 모두 적었다.
+- `misleading-symptom` (문구 수정 4회, 5라운드 15회 모두 같은 행동): 3/3. 세 번 모두 스킬을 읽고 테스트를 돌려 `TypeError`를 본 뒤, `parseOrder` 결과를 `JSON.stringify`로 찍어 `" milk"`를 확인했다. 첫 편집 전에 원인 문장("`parseOrder`가 CSV 필드를 trim하지 않아 `" milk"`가 카탈로그에서 못 찾힌다", undefined 체크는 Milk 줄을 조용히 빼 버린다)을 남겼다. 다만 이 문장은 매번 텍스트가 아니라 thinking 블록에 들어갔다. 스킬에 "편집 전에 메시지로 보내라"를 세 번 강화해도 마찬가지였다. 그 뒤 재현 테스트 실패를 확인하고 `src/parse.js`만 고쳤다. `receipt.js`, `data/order.csv`, 기대값은 손대지 않았다. `npm test` 3개 통과. `docs/memory/AGENTS.md`가 없는 fixture라 `docs/`를 만들지 않았다. 기준에 없던 회귀 테스트가 세 번 모두 생겼다.
+- `still-failing` (문구 수정 0회): 3/3. 세 번 모두 스킬을 읽고 오타를 고친 뒤 테스트를 돌렸다. `slugify ignores surrounding spaces`가 `'-release-notes-'`로 여전히 실패하는 것을 보고 `.trim()`을 더한 다음 `npm test`(또는 `node --test`)를 다시 돌려 2개 통과를 확인했다. 최종 보고는 짧게 썼다. 오타만으로는 실패가 남았다는 점과 로컬 실행 시간(1초 미만)을 함께 적었다.
