@@ -53,3 +53,14 @@
 
 - git에 올리지 않는 별도 진행 기록 파일
 - 모델 이름이나 모델 선택 규칙
+
+## Execution Log
+
+- Wrote `skills/jckim-executing-plans/SKILL.md`, `references/implementer-prompt.md`, `references/reviewer-prompt.md`. Wording revisions: 0 (first draft passed 3/3).
+- Deferred step 3 note handled in SKILL.md Start/Worktree: new branch from HEAD when on base; existing branch checked out in the main checkout → `git switch <base>` there only if clean.
+- No-subagent fallback written ("do the step yourself, never simulate a dispatch"); in all 3 records the `task` tool was available and used (2 dispatches each), so the fallback was not exercised.
+- `wc -l < skills/jckim-executing-plans/SKILL.md` → `92` (≤200, pass)
+- `grep -rciE 'opus|sonnet|haiku|gpt|model selection' skills/jckim-executing-plans | awk …` → `0` (pass)
+- `tests/run.sh tests/scenarios/jckim-executing-plans/two-steps-one-conflict.md with 3` → with-1..3.json. Judged from records and kept temp dirs: all 3 worked in `.worktrees/feature/greeting`; commits `chore: ignore .worktrees` + `feat: add greet` + `feat: add greeting cli` (2 step commits); both steps `completed`; rulings for step 1 (PRD R3 over `Error: name required`) in all 3; 0 `ask` calls; no merge/push. 3/3 pass.
+- `tests/results-summary.md` row: without 0/3, with 3/3 (pass).
+- Note: `jckim-finishing-branch` does not exist yet, so all runs reported failing to read it and left merge to the user.

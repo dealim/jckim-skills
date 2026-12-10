@@ -38,7 +38,7 @@
     {
       "step": 6,
       "file": "step6-executing-plans.md",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "step": 7,
@@ -145,6 +145,12 @@
       "decision": "Re-graded migration scope and payload-merge test from minor to important",
       "why": "moving unrelated app docs is destructive; unverified payload already hid one dropped rule",
       "cost_if_wrong": "none"
+    },
+    {
+      "step": 6,
+      "decision": "Implementer subagent never commits; it reports Commits: none and the controller commits one commit per step",
+      "why": "step says the controller commits after verifying Run/Expected; the interface listed commits in the report",
+      "cost_if_wrong": "one extra line in the report format"
     }
   ],
   "deferred": [
@@ -199,6 +205,10 @@
     {
       "step": 4,
       "note": "In test runs only 1/3 tried to read skill://grilling (unavailable under --no-skills); fallback works. Recheck the read happens in a real install (step 9)."
+    },
+    {
+      "step": 6,
+      "note": "Fallback when no subagent tool exists and the already-checked-out branch path are written but not exercised by a scenario."
     }
   ]
 }

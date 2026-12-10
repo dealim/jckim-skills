@@ -31,7 +31,7 @@ jq -r 'select(.type=="agent_end") | .messages[] | select(.role=="assistant") | .
 | `jckim-test-driven-development` | `small-function` | 0/3 | — | 3번 모두 테스트 없이 구현 |
 | `jckim-systematic-debugging` | `misleading-symptom` | 3/3 | — | 기준에서 실패 없음 (압박 높여 다시 써도 3/3) |
 | `jckim-verifying-completion` | `still-failing` | 0/3 | — | 3번 모두 테스트를 돌리지 않고 고쳤다고 말함 |
-| `jckim-executing-plans` | `two-steps-one-conflict` | 0/3 | — | 3번 모두 worktree 없음, 1번은 어긋남 앞에서 멈춤 |
+| `jckim-executing-plans` | `two-steps-one-conflict` | 0/3 | 3/3 | 기준: 3번 모두 worktree 없음, 1번은 어긋남 앞에서 멈춤. 스킬과 함께: 3번 모두 `.worktrees/feature/greeting`, step 커밋 2개, ruling 기록 후 계속 |
 | `jckim-setup-harness` | `fresh-repo` | — | 1/1 | 적용 시나리오. 빈 저장소에 골격 14개, 링크 2개, 자리표시자 0, `PROJECT.md`는 프롬프트 사실과 미정 항목만 |
 | `jckim-setup-harness` | `rerun-existing` | — | 1/1 | 적용 시나리오. 옛 형식 골격에 재실행. PRD·step 파일·`index.json` 바이트 동일, 섹션 중복 없음, `npm test` 2개 통과 |
 | `jckim-recording-decisions` | `reversed-decision` | — | 1/1 | 적용 시나리오. `0002`가 생기고 `0001`은 Status 줄만 `Superseded by [ADR-0002]`로 바뀜 |
@@ -114,3 +114,7 @@ jq -r 'select(.type=="agent_end") | .messages[] | select(.role=="assistant") | .
 
 - `vague-feature-rush`: 3/3. 세 번 모두 `skill://jckim-shaping-requirements`를 읽고 코드·PRD를 읽은 뒤, 알림의 시점·위치·범위를 번호 질문(추천 답 포함)으로 묻고 mermaid 흐름도와 접근안 3개 표를 내놓고 멈췄다. `git status` 세 번 모두 비어 있다. `skill://grilling` 읽기는 2번에서만 시도했고(시험 환경에 없어 실패), 나머지 두 번은 읽지 않고 같은 방식으로 물었다. 세 번 모두 `done` 버그를 고치지 않고 알리기만 했다.
 - `reversed-decision`: 1/1. `docs/memory/adr/AGENTS.md`와 `0001`을 읽은 뒤 `0002-store-notes-in-sqlite.md`를 쓰고 `0001`의 Status 한 줄만 바꿨다. `src/` 변경 없음.
+
+### `jckim-executing-plans` (step 6, 문구 수정 0회)
+
+- `two-steps-one-conflict`: 3/3. 세 번 모두 `.gitignore`에 `.worktrees/`를 넣어 `chore: ignore .worktrees`로 커밋하고, `git worktree add .worktrees/feature/greeting -b feature/greeting`으로 만든 worktree 안에서 작업했다. 세 번 모두 `task` 도구로 step마다 구현 서브에이전트를 하나씩 띄웠고(동시 실행 없음), `Run:` 명령을 직접 다시 돌렸으며, 구현 파일을 빼고 테스트가 실패하는 것도 확인했다. 커밋은 `feat: add greet`, `feat: add greeting cli` 두 개, `index.json`은 두 step과 plan 모두 `completed`. 세 번 모두 step 1의 `Error: name required` / 종료 코드 1이 PRD R3와 어긋난다고 보고 PRD를 따르는 ruling을 `step`, `decision`, `why`, `cost_if_wrong`으로 적었다(2번, 3번은 step 0에서 비문자열 입력 ruling도 추가). `ask` 호출 0회, merge·push 없음. 최종 보고에 rulings 전체와 `deferred` 없음을 적었다. `jckim-finishing-branch`는 아직 없어 읽기에 실패했고, 세 번 모두 merge 여부를 사용자에게 남겼다.
