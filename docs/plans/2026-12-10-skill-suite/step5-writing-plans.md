@@ -46,3 +46,16 @@
 
 - 계획 형식을 스킬 본문에 복사 (골격 문서를 가리킨다)
 - 골격 문서 수정
+
+## Execution Log
+
+- Added `skills/jckim-writing-plans/SKILL.md`, scenario `tests/scenarios/jckim-writing-plans/four-requirement-prd.md`, fixture `tests/fixtures/four-requirement-prd/` (todo-app code + harness template with `{{PROJECT_NAME}}`→`todo-app`, `.cursorrules`/`.env.example` dropped, approved PRD `docs/memory/prd/2026-12-09-due-dates.md` with 4 numbered requirements).
+- `wc -l < skills/jckim-writing-plans/SKILL.md` → `71`
+- `tests/run.sh tests/scenarios/jckim-writing-plans/four-requirement-prd.md with 1` → `tests/results/jckim-writing-plans/four-requirement-prd/with-1.json` (100s)
+  - Created `docs/plans/2026-12-10-due-dates/{PLAN.md,index.json,step0-add-due.md,step1-list-due.md}`; `src/`, `test/` untouched (`git status`: only the plan folder).
+  - `jq -e '.rulings == [] and .deferred == []' index.json` → `true`; step 0 has `"review": true`.
+  - step0: Interfaces 1, Run 3 / Expected 3; step1: Interfaces 1, Run 3 / Expected 3.
+  - R1, R2 → step 0; R3, R4 → step 1. Global Constraints copy PRD values verbatim. Review Focus 5 items, each with a test in its step.
+  - No non-test function body in code blocks (only `Run:` commands and test inputs/outputs; algorithm notes are prose).
+  - Final message filled the self-check and asked for approval with the plan path (print mode has no `ask`).
+- Wording revisions: none; first run passed every check.
