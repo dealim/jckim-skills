@@ -53,7 +53,7 @@
     {
       "step": 9,
       "file": "step9-end-to-end.md",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "step": 10,
@@ -175,6 +175,30 @@
       "decision": "rulings/deferred entries made while finishing use step \"finish\"; defined in template docs/plans/AGENTS.md",
       "why": "those items belong to no plan step",
       "cost_if_wrong": "consumers expecting numbers must accept a string"
+    },
+    {
+      "step": 9,
+      "decision": "Installed from the worktree (user choice); after merge re-run install.sh from the main checkout to move the links",
+      "why": "main has no skills until merge",
+      "cost_if_wrong": "dangling links once the worktree is removed"
+    },
+    {
+      "step": 9,
+      "decision": "Link check uses a trailing slash and allows the worktree path",
+      "why": "~/.agents/skills is itself a symlink to SynologyDrive",
+      "cost_if_wrong": "none"
+    },
+    {
+      "step": 9,
+      "decision": "End-to-end feature enlarged to 3 steps after a 1-step feature correctly skipped planning",
+      "why": "R1 sends single-step work straight to TDD",
+      "cost_if_wrong": "single-step skip untested end to end"
+    },
+    {
+      "step": 9,
+      "decision": "Plan workflow docs: commits on the feature branch are not counted as step commits",
+      "why": "PRD and plan commits are intentional",
+      "cost_if_wrong": "commit count rule needs rewording"
     }
   ],
   "deferred": [
@@ -241,6 +265,18 @@
     {
       "step": 8,
       "note": "Hand-off from finishing to a reviewer subagent via jckim-reviewing-code not exercised in single-skill runs; check in step 9."
+    },
+    {
+      "step": 9,
+      "note": "jckim-verifying-completion was not read in the e2e run (tests still ran before the finish menu)."
+    },
+    {
+      "step": 9,
+      "note": "omp commit helper skipped template-copied files during harness setup; agent recovered. Setup could say to check git status after committing."
+    },
+    {
+      "step": 9,
+      "note": "~/.agents/skills lives in SynologyDrive: links into ~/src are synced and dangle on other machines."
     }
   ]
 }

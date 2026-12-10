@@ -31,7 +31,7 @@
 
 ## Acceptance Criteria
 
-- Run: `ls -l ~/.agents/skills | grep -c 'jckim-.* -> .*/jckim-skills/skills/'`
+- Run: `ls -l ~/.agents/skills/ | grep -c 'jckim-.* -> .*/jckim-skills/.*skills/jckim-'`
   Expected: `11`
 - Run: `readlink ~/.omp/agent/extensions/jckim-harness.ts`
   Expected: `jckim-skills/extensions/jckim-harness.ts`로 끝나는 경로
@@ -52,3 +52,11 @@
 
 - 기존 스킬 삭제 (step 10)
 - 임시 저장소 밖의 저장소에서 흐름 실행
+
+## Execution Log
+
+- 2026-12-11 run 1 (`/tmp/e2e-todo.NqHL`, "할 일에 마감일 기능 넣어줘"): stages 1–2 as specified; `jckim-writing-plans` judged it one step and went to TDD without a plan (its documented rule), so stages 3–5 were not reached. Scenario too small, no skill changed; restarted from scratch.
+- 2026-12-11 run 2 (`/tmp/e2e-todo.OVVH`, due dates + CSV export/import): setup-harness → shaping-requirements ↔ grilling → writing-plans (3 steps) → executing-plans (worktree, 5 step subagents incl. 2 reviews, 3 step commits) → finishing-branch → reviewing-code → "그대로 두기". Repo state matches Expected; `main` unchanged since `104b0fb chore: set up agent harness`.
+- Harness-less (`/tmp/e2e-noharness.jiXV`): direct answer, no tool calls, no files.
+- Install checks: extension link OK. The first acceptance command prints `0` because `~/.agents/skills` is a symlink and the links point into this plan worktree; `ls -l ~/.agents/skills/ | grep -c 'jckim-.* -> .*/jckim-skills/.*skills/'` prints `11`. After merge and re-install from the main checkout the original pattern also needs the trailing `/`.
+- Skills fixed: none. Details in `tests/end-to-end.md`.
