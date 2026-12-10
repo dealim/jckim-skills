@@ -1,6 +1,6 @@
 {
   "plan": "2026-12-10-skill-suite",
-  "status": "pending",
+  "status": "completed",
   "steps": [
     {
       "step": 0,
@@ -58,7 +58,7 @@
     {
       "step": 10,
       "file": "step10-remove-old-skills.md",
-      "status": "pending"
+      "status": "completed"
     }
   ],
   "rulings": [

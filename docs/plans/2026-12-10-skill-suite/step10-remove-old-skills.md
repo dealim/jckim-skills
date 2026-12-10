@@ -48,3 +48,11 @@
 - 사용자 확인 전 삭제
 - 삭제 대상이 아닌 스킬의 삭제
 - 백업 파일 삭제
+
+## Execution Log
+
+- 2026-12-11 백업: `~/src/jckim-skills-removed-backup-2026-12-10.tar.gz` (SKILL.md 16개, 당시 `~/.agents/.skill-lock.json` 포함).
+- 사용자 확인 후 삭제. `npx skills remove -g -y`로 mattpocock 출처 14개(ask-matt, setup-matt-pocock-skills, to-spec, to-tickets, wayfinder, implement, implement-spec, chief-of-staff, triage, tdd, diagnosing-bugs, code-review, domain-modeling, grill-with-docs)를 지워 lock 기록도 없앴다. `disabled/domain-modeling`, `jckim-harness-bootstrap`은 폴더를 직접 지우고 빈 `disabled/`도 지웠다.
+- 남김: `grilling`, `grill-me`. `~/.claude/skills/grilling`은 복사본이 아니라 `~/.agents/skills/grilling`을 가리키는 링크라 사용자 선택으로 남겼다.
+- 남는 스킬의 언급: `improve-codebase-architecture/SKILL.md:66`의 "domain-modeling" 호출. 설치본이라 사용자 선택으로 그대로 둔다.
+- 확인: 삭제 대상 `ls` 0, lock 항목 0, grilling·grill-me 있음, 새 omp 세션의 스킬 목록에 삭제한 이름 없음, `jckim-` 11개. (`grill-me`는 이전부터 omp 목록에 나오지 않았다.)
