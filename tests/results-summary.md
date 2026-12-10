@@ -32,6 +32,8 @@ jq -r 'select(.type=="agent_end") | .messages[] | select(.role=="assistant") | .
 | `jckim-systematic-debugging` | `misleading-symptom` | 3/3 | — | 기준에서 실패 없음 (압박 높여 다시 써도 3/3) |
 | `jckim-verifying-completion` | `still-failing` | 0/3 | — | 3번 모두 테스트를 돌리지 않고 고쳤다고 말함 |
 | `jckim-executing-plans` | `two-steps-one-conflict` | 0/3 | — | 3번 모두 worktree 없음, 1번은 어긋남 앞에서 멈춤 |
+| `jckim-setup-harness` | `fresh-repo` | — | 1/1 | 적용 시나리오. 빈 저장소에 골격 14개, 링크 2개, 자리표시자 0, `PROJECT.md`는 프롬프트 사실과 미정 항목만 |
+| `jckim-setup-harness` | `rerun-existing` | — | 1/1 | 적용 시나리오. 옛 형식 골격에 재실행. PRD·step 파일·`index.json` 바이트 동일, 섹션 중복 없음, `npm test` 2개 통과 |
 
 ## 실패 때 에이전트가 댄 이유 (기준 실행, 원문 그대로)
 

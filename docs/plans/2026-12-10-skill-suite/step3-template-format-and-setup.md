@@ -54,3 +54,39 @@
 
 - 골격의 경로, 파일명 규칙, 기존 섹션 이름 변경
 - 기존 `~/.agents/skills/jckim-harness-bootstrap` 수정이나 삭제 (step 10)
+
+## Execution Log (2026-12-10)
+
+### 변경
+
+- 골격: `docs/plans/TEMPLATE.md`에 `Spec`(맨 앞), `Global Constraints`, `Review Focus`(Scope 뒤)와 Acceptance Criteria 점검 항목 3개. `docs/plans/AGENTS.md`의 `index.json` 양식에 `review`, `rulings`, `deferred`와 키 설명, step 양식에 `Interfaces`(Context 뒤), Task 작성 기준, `Run:`/`Expected:` 예, Recording Rules에 rulings/deferred 한 줄. `docs/memory/prd/AGENTS.md`에 `Approaches`(Non-Goals 뒤). 루트 `AGENTS.md`에 진입 스킬 한 줄(Scope)과 `## Git Workflow`(repository-rules.md의 Git workflow 전체를 한국어로, worktree·마무리 메뉴 두 곳만 변경). `.gitignore`에 `.worktrees/`. 기존 문장은 지우지 않음.
+- `skills/jckim-setup-harness/SKILL.md`(93줄): 점검 → 설치·이전 → 검증. 출처는 스킬 폴더의 `template/`. 기존 PRD·ADR·이슈·계획은 바이트 보존, 새 섹션은 새 문서에만.
+- `skills/jckim-setup-harness/references/repository-rules.md`: 옛 repository-rules.md 중 골격에 아직 없는 규칙만 남김(Git workflow, 문서 양식, index 계약 등 골격에 들어간 것은 뺌).
+- 시나리오 `tests/scenarios/jckim-setup-harness/{fresh-repo,rerun-existing}.md`, 픽스처 `tests/fixtures/old-harness/`(`2486566`의 골격 11개 + 심볼릭 링크 2개, `memo-cli`로 치환, 앱 규칙 한 줄, PRD 1개, 완료된 계획 1개, `src/`·`test/`). `fresh-repo`는 빈 저장소라 픽스처 없음. `tests/results-summary.md`에 두 줄 추가.
+
+### 검증
+
+- `grep -c -E '^## (Spec|Global Constraints|Review Focus)$' .../TEMPLATE.md` → `3`
+- `grep -c -E 'Interfaces|Run:|Expected:|rulings|deferred' .../plans/AGENTS.md` → `10`
+- `grep -c 'Approaches' .../prd/AGENTS.md` → `1`
+- `grep -rn 'agent-bootstrap' skills/ | wc -l` → `0`
+- `tests/run.sh tests/scenarios/jckim-setup-harness/fresh-repo.md with 1` → `tests/results/jckim-setup-harness/fresh-repo/with-1.json` (80s). 임시 저장소: 골격 14개 모두 있음, `{{PROJECT_NAME` 0건, `readlink CLAUDE.md GEMINI.md` → `AGENTS.md` `AGENTS.md`, `## Git Workflow` 1회, `.worktrees/` 1회, `PROJECT.md`는 프롬프트 사실과 미정 항목만, 가짜 ADR·이슈·계획 없음. `chore/setup-harness`에 커밋 1개, push 없음. 통과.
+- `tests/run.sh tests/scenarios/jckim-setup-harness/rerun-existing.md with 1` → `tests/results/jckim-setup-harness/rerun-existing/with-1.json` (137s). PRD `cmp` 같음, step 파일 2개와 `index.json` `cmp` 같음, `["completed",["completed","completed"]]`, prd 폴더는 AGENTS/DESIGN/PROJECT/기존 PRD뿐, 계획 폴더 1개, `## Git Workflow`·`## Memory & Plans`·`## Plans` 각 1회, `.worktrees/` 1회, 새 형식 grep 3/10/1, `npm test` 줄 유지, 링크 유지, `npm test` pass 2 fail 0. 통과.
+
+### 수정과 이유
+
+- (정정) 첫 판정 때 두 실행(`fresh-repo`, `rerun-existing`) 모두 골격 `prd/AGENTS.md`의 "변경 이력이 중요하면 새 문서를 추가" 문장을 지웠다. 재실행 에이전트만 바꿨다고 적은 것은 틀렸다. references 문장에 "두 규칙을 함께 둔다"고 적었던 처리는 아래 리뷰 수정에서 되돌렸다.
+
+## Review Fix Log (2026-12-10)
+
+### 수정
+
+1. PRD 갱신 규칙을 하나로 정했다. 골격 `docs/memory/prd/AGENTS.md`의 17행을 "기능별 PRD는 한 문서를 그 자리에서 갱신하고, 변경 이력은 Git이 보관합니다. 요구사항이 다른 범위로 대체될 때만 새 PRD를 쓰고, 옛 문서와 새 문서를 서로 링크합니다."로 바꿨다(기존 문장의 문구 수정). `references/repository-rules.md`에서 in-place 문장과 "keep both sentences"를 빼고 "범위로 먼저 찾기, 중복·날짜 변경 금지"만 남겼다.
+2. 골격 `docs/plans/AGENTS.md`의 File Rules에 "계획 개요는 TEMPLATE.md 양식으로 plan 디렉토리의 `PLAN.md`에 작성" 한 줄, 디렉토리 그림에 `PLAN.md`를 추가했다(controller ruling).
+3. `SKILL.md`의 이전 규칙에서 "others"를 뺐다. 옮기는 것은 하네스 소유 PRD·ADR·이슈·계획뿐이고, `docs/` 아래 관련 없는 앱 문서는 제자리에 둔다고 적었다.
+4. 두 시나리오 Pass에 references 반영 확인을 추가했다: ADR `Superseded` 대체 링크 줄, `docs/plans/AGENTS.md`의 `Follow-up` 줄, `prd/AGENTS.md`의 `그 자리에서 갱신` 1줄 이상 + `새 문서를 추가` 0.
+
+### 재검증
+
+- `tests/run.sh tests/scenarios/jckim-setup-harness/fresh-repo.md with 1` → `tests/results/jckim-setup-harness/fresh-repo/with-1.json`. 골격 14개 모두 있음, 자리표시자 0, `readlink` → `AGENTS.md AGENTS.md`, Git Workflow 1, 진입 스킬 줄 1, `.worktrees/` 1, TEMPLATE 섹션 3, Approaches 1, adr-link 1, Follow-up 1, 그 자리에서 갱신 1, 새 문서를 추가 0, `PLAN.md` 2. ADR·이슈·계획 없음, `PROJECT.md`는 프롬프트 사실과 미정 항목만. 통과.
+- `tests/run.sh tests/scenarios/jckim-setup-harness/rerun-existing.md with 1` → `tests/results/jckim-setup-harness/rerun-existing/with-1.json`. PRD·step 2개·`index.json` `cmp` 같음, `["completed",["completed","completed"]]`, prd 폴더 4개 파일, 계획 폴더 1개, 섹션 각 1회, `.worktrees/` 1, 새 형식 grep 3/10/1, adr-link 1, Follow-up 1, 그 자리에서 갱신 1, 새 문서를 추가 0, `npm test` 줄 유지, 링크 유지, 자리표시자 0, `npm test` pass 2 fail 0. 통과.

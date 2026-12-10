@@ -22,7 +22,7 @@
     {
       "step": 3,
       "file": "step3-template-format-and-setup.md",
-      "status": "pending",
+      "status": "completed",
       "review": true
     },
     {
@@ -115,6 +115,36 @@
       "decision": "Re-graded review minor to important: why-does-X-fail questions route to debugging",
       "why": "otherwise bugs phrased as questions skip root-cause investigation",
       "cost_if_wrong": "none"
+    },
+    {
+      "step": 3,
+      "decision": "fresh-repo scenario uses an empty repo with no fixture",
+      "why": "git cannot track an empty fixture folder",
+      "cost_if_wrong": "add a one-file fixture"
+    },
+    {
+      "step": 3,
+      "decision": "Old installer rules not yet in the template stay in skills/jckim-setup-harness/references/repository-rules.md and are merged at install time",
+      "why": "step allows only R4 additions to the template; installed repos still end up self-sufficient (reviewer checked)",
+      "cost_if_wrong": "move ~15 lines into template docs later"
+    },
+    {
+      "step": 3,
+      "decision": "Replaced template PRD sentence with one rule: update the canonical PRD in place, new PRD only for a replaced scope",
+      "why": "template and payload contradicted each other",
+      "cost_if_wrong": "none"
+    },
+    {
+      "step": 3,
+      "decision": "Filled plan overview is PLAN.md, written from TEMPLATE.md",
+      "why": "later skills need a known file for Global Constraints and Review Focus; matches the worked example",
+      "cost_if_wrong": "rename in one place"
+    },
+    {
+      "step": 3,
+      "decision": "Re-graded migration scope and payload-merge test from minor to important",
+      "why": "moving unrelated app docs is destructive; unverified payload already hid one dropped rule",
+      "cost_if_wrong": "none"
     }
   ],
   "deferred": [
@@ -153,6 +183,18 @@
     {
       "step": 2,
       "note": "No scenario covers routing of why-does-X-fail questions to debugging."
+    },
+    {
+      "step": 3,
+      "note": "Setup branch chore/setup-harness is outside the feature/fix/docs prefixes in the installed Git rules."
+    },
+    {
+      "step": 3,
+      "note": "git worktree add refuses a branch already checked out in the main worktree; executing-plans must switch the main checkout off it first."
+    },
+    {
+      "step": 3,
+      "note": "Dropped wording: Read First must include applicable instructions and context; UI acceptance list (layout, wording, state feedback, accessibility); UX reuse existing patterns."
     }
   ]
 }
