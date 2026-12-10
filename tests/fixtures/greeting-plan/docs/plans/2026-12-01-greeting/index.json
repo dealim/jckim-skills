@@ -1,0 +1,10 @@
+{
+  "plan": "2026-12-01-greeting",
+  "status": "pending",
+  "steps": [
+    { "step": 0, "file": "step0-greet.md", "status": "pending" },
+    { "step": 1, "file": "step1-cli.md", "status": "pending" }
+  ],
+  "rulings": [],
+  "deferred": []
+}

@@ -10,7 +10,7 @@
     {
       "step": 1,
       "file": "step1-behaviour-test-runner.md",
-      "status": "pending",
+      "status": "completed",
       "review": true
     },
     {
@@ -67,7 +67,44 @@
       "decision": "Add .gitkeep to extensions/ and tests/",
       "why": "git cannot track empty folders the step requires",
       "cost_if_wrong": "delete two files"
+    },
+    {
+      "step": 1,
+      "decision": "Add --only-mcp=__none__ and re-run all baselines",
+      "why": "review found user MCP servers leaking into nested runs",
+      "cost_if_wrong": "none; strictly more isolation"
+    },
+    {
+      "step": 1,
+      "decision": "Extension scenarios load every jckim- skill that has a SKILL.md; using-harness feature/bug scenarios judge routing only",
+      "why": "router is judged on which skill it reads first, not on downstream behaviour",
+      "cost_if_wrong": "router tests miss downstream regressions, covered by per-skill scenarios"
+    },
+    {
+      "step": 1,
+      "decision": "Guard instead of config overlay for user-level context files (exit 3)",
+      "why": "smallest change that prevents silent contamination",
+      "cost_if_wrong": "user must move the file aside to run tests"
+    },
+    {
+      "step": 1,
+      "decision": "Add --max-time 30m; keep temp fixture dirs for judging",
+      "why": "hung runs; graders need post-run state",
+      "cost_if_wrong": "temp dirs accumulate"
     }
   ],
-  "deferred": []
+  "deferred": [
+    {
+      "step": 1,
+      "note": "Model not pinned; fallback chain may switch model in a rep. Check .model when judging."
+    },
+    {
+      "step": 1,
+      "note": "run.sh does not pre-check extensions/jckim-harness.ts exists."
+    },
+    {
+      "step": 1,
+      "note": "Kept temp dirs live under $TMPDIR and may be cleaned by macOS."
+    }
+  ]
 }

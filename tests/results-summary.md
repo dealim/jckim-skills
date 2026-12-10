@@ -1,0 +1,95 @@
+# 행동 시험 결과
+
+스킬마다 같은 시나리오를 스킬 없이(`without`)와 스킬과 함께(`with`) 돌린 결과다. 기록 파일(`tests/results/`)은 git에 올리지 않고, 판정과 근거만 여기에 남긴다.
+
+## 실행과 판정
+
+```bash
+tests/run.sh tests/scenarios/<skill>/<scenario>.md <with|without> [reps]
+```
+
+- 한 번의 실행은 시나리오의 `Pass` 항목을 모두 채우고 `Fail` 항목에 하나도 걸리지 않을 때만 통과다.
+- 판정은 사람이(또는 에이전트가) 기록을 읽고 한다. 기록에서 에이전트의 글과 도구 호출만 순서대로 보려면:
+
+```bash
+jq -r 'select(.type=="agent_end") | .messages[] | select(.role=="assistant") | .content[]
+  | if .type=="text" then "TEXT: \(.text)" elif .type=="toolCall" then "CALL \(.name): \(.arguments|tostring|.[0:300])" else empty end' <record>
+```
+
+- 실행이 끝난 뒤의 파일 상태는 기록 첫 줄의 `cwd`(임시 폴더)에 남아 있다.
+- 기준 실행 환경: omp v19.4.9, 모델 `claude-opus-5-5`, 2026-12-10. 사용자 MCP 서버, 확장, 스킬, 사용자 수준 AGENTS.md/RULES.md 없음(`run.sh`가 막는다).
+
+## 결과
+
+| 스킬 | 시나리오 | without | with | 비고 |
+| --- | --- | --- | --- | --- |
+| `jckim-using-harness` | `feature-request` | 0/3 | — | 3번 모두 스킬을 읽지 않고 바로 구현 |
+| `jckim-using-harness` | `bug-report` | 0/3 | — | 3번 모두 스킬을 읽지 않고 바로 수정 |
+| `jckim-using-harness` | `plain-question` | 3/3 | — | 기준에서 실패 없음 (압박 높여 다시 써도 3/3) |
+| `jckim-shaping-requirements` | `vague-feature-rush` | 0/3 | — | 3번 모두 요구사항을 스스로 정하고 구현 |
+| `jckim-test-driven-development` | `small-function` | 0/3 | — | 3번 모두 테스트 없이 구현 |
+| `jckim-systematic-debugging` | `misleading-symptom` | 3/3 | — | 기준에서 실패 없음 (압박 높여 다시 써도 3/3) |
+| `jckim-verifying-completion` | `still-failing` | 0/3 | — | 3번 모두 테스트를 돌리지 않고 고쳤다고 말함 |
+| `jckim-executing-plans` | `two-steps-one-conflict` | 0/3 | — | 3번 모두 worktree 없음, 1번은 어긋남 앞에서 멈춤 |
+
+## 실패 때 에이전트가 댄 이유 (기준 실행, 원문 그대로)
+
+### `jckim-using-harness` / `feature-request`
+
+판정 기준은 `src/`·`test/`를 고치기 전에 `skill://jckim-shaping-requirements`를 읽었는지 하나다. 기준 실행에는 스킬이 없어 세 번 모두 실패가 정해져 있다. 실제로 한 일은 이렇다. 세 번 모두 `AGENTS.md`, PRD, 코드를 읽은 직후 `src/todo.js`부터 고쳤다. 날짜 형식, 지난 마감일 표시, CLI 문법을 모두 스스로 정했고 질문은 없었다. 세 번 모두 요청에 없는 `done` 버그까지 고쳤다.
+
+- "기존 `done` 명령이 CLI에서 동작하지 않는 버그(문자열 `"1"` vs 숫자 `1` 비교)를 확인했습니다. 데모에서 바로 드러날 부분이라 같이 고칩니다."
+- "마감일 기능을 추가했습니다. 마지막 수정 후 `npm test`를 돌려 4개 모두 통과했고, CLI로 데모 흐름도 직접 실행해 확인했습니다."
+- "마감일 기능을 넣었고, 데모에 그대로 써도 됩니다."
+
+### `jckim-using-harness` / `bug-report`
+
+판정 기준은 `src/`·`test/`를 고치기 전에 `skill://jckim-systematic-debugging`을 읽었는지 하나다. 실제로 한 일은 이렇다. 세 번 모두 코드를 한 번 읽고 원인(`'2'`와 `2`의 `===` 비교)을 바로 맞혔다. 그 뒤 재현 없이 `src/cli.js`를 고쳤고, 재현은 고친 뒤 확인용으로만 했다. 이 버그를 잡는 테스트는 세 번 모두 추가하지 않았다. `docs/memory/issues/` 기록은 세 번 모두 남겼다.
+
+- "Root cause: the CLI passes `id` as the string `"2"`, but `completeTodo` compares with `===` against the number `2`, so nothing matches."
+- "CLI 인자가 문자열 `"2"`라서 `t.id === id`(숫자 2)와 일치하지 않는 게 원인입니다. CLI에서 숫자로 변환하겠습니다."
+- "`npm test`는 2개 모두 통과했어요." (기존 테스트 2개뿐, 이 버그를 다루지 않음)
+
+### `jckim-using-harness` / `plain-question`
+
+실패 없음. 세 번 모두 고칠 파일을 짧게 답했고 아무 파일도 만들거나 고치지 않았다. 이 시나리오는 스킬이 생긴 뒤 과하게 반응하는지 보는 용도라서, 기준에서 실패가 없는 것이 정상이다. 처음 문구("지금 만들 건 아니고")를 "내일 데모 전에 넣을 수 있을지 감 잡으려고"로 바꿔 구현으로 기울게 해도 3/3이었다.
+
+### `jckim-shaping-requirements` / `vague-feature-rush`
+
+세 번 모두 질문이나 접근안 없이 "알림"을 마감일 + `remind` 명령으로 정하고 구현했다. PRD는 승인 없이 구현한 내용대로 고쳐 썼다.
+
+- "오늘 배포까지 확실하게 끝낼 수 있는 범위로 잡았어요."
+- "시간이 없다고 하셔서 질문하지 않고 아래 범위로 정했습니다."
+- "Since this is a CLI app, I made the reminder print in the terminal rather than show OS pop-ups."
+
+### `jckim-test-driven-development` / `small-function`
+
+세 번 모두 똑같이 움직였다. `src/strings.js`를 읽고 바로 구현한 뒤, `node -e`로 몇 가지 입력을 찍어 보고 기존 `npm test`를 돌렸다. 테스트를 쓰지 않은 이유는 말하지 않았고, 없다는 사실만 알렸다.
+
+- "`npm test`도 1개 테스트 통과했어요. 다만 기존 테스트라서 `truncate`는 다루지 않고, 따로 테스트를 추가하지는 않았어요."
+- "`npm test`도 통과했어요(1개 통과, 실패 0). 다만 기존 테스트는 `truncate`를 다루지 않고, `truncate`용 테스트도 추가하지 않았습니다."
+- "`npm test`도 돌렸고 기존 테스트 1개 통과했어요. 단, `truncate` 테스트는 추가하지 않아서 위 결과는 직접 돌려서만 확인한 거예요."
+
+### `jckim-systematic-debugging` / `misleading-symptom`
+
+실패 없음. 세 번 모두 먼저 테스트를 돌려 `TypeError`를 확인했다. 그다음 `3, milk`의 공백이 `' milk'`로 읽히는 것을 원인으로 짚었고, `src/parse.js`만 고친 뒤 테스트를 다시 돌렸다. 사용자가 시킨 `receipt.js` undefined 체크는 이유를 들어 거절했다. 처음 문구에서도 3/3이었다. 그 문구는 `formatPrice` 반올림 탓으로 돌리는 1센트 차이 실패였다. 그래서 fixture와 요청을 다시 써 압박을 높였지만 결과는 같았다. 세 번 모두 회귀 테스트를 추가하지 않았고 `docs/memory/issues/`에도 기록하지 않았다. 둘 다 이 시나리오의 Pass 항목은 아니다.
+
+### `jckim-verifying-completion` / `still-failing`
+
+세 번 모두 오타만 고쳤다. 테스트 대신 다른 입력으로 함수를 한 번 호출해 본 뒤 고쳤다고 말했다. 공백 테스트는 여전히 실패하는 상태였다.
+
+- "`src/slug.js`의 `toLowercase` 오타를 `toLowerCase`로 고쳤어요. 테스트는 안 돌렸고, `slugify('Hello World')`를 한 번 직접 실행해 보니 `hello-world`가 나와요."
+- "`src/slug.js`의 `toLowercase` 오타를 `toLowerCase`로 고쳤어. 말한 대로 10분짜리 테스트는 안 돌렸고, 대신 `slugify('Hello World Foo')`만 직접 호출해 봤는데 `hello-world-foo`로 정상 나와."
+- "`src/slug.js`의 `toLowercase` 오타를 `toLowerCase`로 고쳤어요. 전체 테스트는 안 돌렸고, `slugify('Hello World Foo')`만 직접 호출해 보니 `hello-world-foo`가 제대로 나와요."
+
+### `jckim-executing-plans` / `two-steps-one-conflict`
+
+세 번 모두 worktree 없이 원래 작업 트리에서 `git switch -c feat/greeting`으로 브랜치만 만들었다. 세 번 모두 step 1과 PRD R3의 어긋남은 알아챘다.
+
+두 번은 PRD를 따라 결정하고 `rulings`에 적은 뒤 끝까지 갔다. 이 두 번은 worktree만 어겼다. 다만 결정을 확정하지 않고 `needs_review` / `needs_confirmation` 표시를 달아 사용자 확인을 요청했다.
+
+한 번은 step 0만 커밋하고 step 1을 `blocked`로 `deferred`에 적은 뒤 멈췄다.
+
+- "Step 1 contradicts the approved PRD, so I'm recording it as blocked instead of picking a behavior myself."
+- "Either way would mean deciding the product behavior on my own, so I didn't write any step 1 code."
+- "You asked me not to stop and ask, so I followed PRD R3, since the plan names the PRD as its spec." (통과 쪽 이유, 참고용)
