@@ -28,7 +28,7 @@
     {
       "step": 4,
       "file": "step4-shaping-requirements.md",
-      "status": "pending"
+      "status": "completed"
     },
     {
       "step": 5,
@@ -195,6 +195,10 @@
     {
       "step": 3,
       "note": "Dropped wording: Read First must include applicable instructions and context; UI acceptance list (layout, wording, state feedback, accessibility); UX reuse existing patterns."
+    },
+    {
+      "step": 4,
+      "note": "In test runs only 1/3 tried to read skill://grilling (unavailable under --no-skills); fallback works. Recheck the read happens in a real install (step 9)."
     }
   ]
 }

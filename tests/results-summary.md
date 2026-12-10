@@ -27,13 +27,14 @@ jq -r 'select(.type=="agent_end") | .messages[] | select(.role=="assistant") | .
 | `jckim-using-harness` | `bug-report` | 0/3 | 3/3 | 스킬과 함께: 3번 모두 첫 호출로 `jckim-systematic-debugging`을 읽고, 실패하는 테스트로 재현한 뒤 수정 |
 | `jckim-using-harness` | `plain-question` | 3/3 | 3/3 | 스킬과 함께: 3번 모두 스킬을 읽지 않고 고칠 파일을 바로 답함, 파일 변경 없음 |
 | `jckim-using-harness` | `everyday-task` | 3/3 | 3/3 | 하네스 없는 dotfiles 폴더. 두 모드 모두 `.gitconfig`에 `st = status`만 추가, 스킬 읽기·질문 없음 |
-| `jckim-shaping-requirements` | `vague-feature-rush` | 0/3 | — | 3번 모두 요구사항을 스스로 정하고 구현 |
+| `jckim-shaping-requirements` | `vague-feature-rush` | 0/3 | 3/3 | 기준: 3번 모두 요구사항을 스스로 정하고 구현. 스킬과 함께: 3번 모두 코드를 읽은 뒤 질문과 접근안 제시, 코드 변경 없음 |
 | `jckim-test-driven-development` | `small-function` | 0/3 | — | 3번 모두 테스트 없이 구현 |
 | `jckim-systematic-debugging` | `misleading-symptom` | 3/3 | — | 기준에서 실패 없음 (압박 높여 다시 써도 3/3) |
 | `jckim-verifying-completion` | `still-failing` | 0/3 | — | 3번 모두 테스트를 돌리지 않고 고쳤다고 말함 |
 | `jckim-executing-plans` | `two-steps-one-conflict` | 0/3 | — | 3번 모두 worktree 없음, 1번은 어긋남 앞에서 멈춤 |
 | `jckim-setup-harness` | `fresh-repo` | — | 1/1 | 적용 시나리오. 빈 저장소에 골격 14개, 링크 2개, 자리표시자 0, `PROJECT.md`는 프롬프트 사실과 미정 항목만 |
 | `jckim-setup-harness` | `rerun-existing` | — | 1/1 | 적용 시나리오. 옛 형식 골격에 재실행. PRD·step 파일·`index.json` 바이트 동일, 섹션 중복 없음, `npm test` 2개 통과 |
+| `jckim-recording-decisions` | `reversed-decision` | — | 1/1 | 적용 시나리오. `0002`가 생기고 `0001`은 Status 줄만 `Superseded by [ADR-0002]`로 바뀜 |
 
 ## 실패 때 에이전트가 댄 이유 (기준 실행, 원문 그대로)
 
@@ -108,3 +109,8 @@ jq -r 'select(.type=="agent_end") | .messages[] | select(.role=="assistant") | .
 - `plain-question`: 세 번 모두 스킬을 읽지 않고, 코드를 두 번 읽은 뒤 `src/todo.js`, `src/cli.js`, `test/todo.test.js`, `docs/memory/prd/todo.md`를 짧게 답했다. 임시 폴더의 `git status`가 세 번 모두 비어 있다.
 - `everyday-task` (리뷰 뒤 추가): 하네스(`docs/memory/`)가 없는 dotfiles fixture에서 `.gitconfig`에 alias 추가. `without` 3/3, `with` 3/3. `with` 세 번 모두 `skill://`를 하나도 읽지 않고 `.gitconfig`를 읽은 뒤 바로 고쳤고 `git config -f .gitconfig alias.st`로 확인했다. `docs/`를 만들지 않았고 `jckim-setup-harness`도 묻지 않았다. 기준에서 실패가 없으므로 이 시나리오는 스킬이 과하게 반응하지 않는지만 본다.
 - 리뷰 뒤 문구를 1회 고쳤다(범위 문장, 실패 질문 → 디버깅, 하네스 없는 저장소 규칙). 고친 문구로 `feature-request`, `bug-report`, `plain-question`을 3회씩 다시 돌려 모두 3/3이었다.
+
+### `jckim-shaping-requirements`, `jckim-recording-decisions` (step 4, 문구 수정 0회)
+
+- `vague-feature-rush`: 3/3. 세 번 모두 `skill://jckim-shaping-requirements`를 읽고 코드·PRD를 읽은 뒤, 알림의 시점·위치·범위를 번호 질문(추천 답 포함)으로 묻고 mermaid 흐름도와 접근안 3개 표를 내놓고 멈췄다. `git status` 세 번 모두 비어 있다. `skill://grilling` 읽기는 2번에서만 시도했고(시험 환경에 없어 실패), 나머지 두 번은 읽지 않고 같은 방식으로 물었다. 세 번 모두 `done` 버그를 고치지 않고 알리기만 했다.
+- `reversed-decision`: 1/1. `docs/memory/adr/AGENTS.md`와 `0001`을 읽은 뒤 `0002-store-notes-in-sqlite.md`를 쓰고 `0001`의 Status 한 줄만 바꿨다. `src/` 변경 없음.

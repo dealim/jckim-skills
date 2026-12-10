@@ -57,3 +57,12 @@
 
 - `grilling` 스킬 복사나 수정
 - PRD·ADR 형식을 스킬 본문에 복사
+
+## Execution Log
+
+- Wrote `skills/jckim-shaping-requirements/SKILL.md` (45 lines), `skills/jckim-recording-decisions/SKILL.md`, fixture `tests/fixtures/notes-adr/` (ADR AGENTS.md from template, accepted ADR-0001 JSON storage, `src/store.js`), scenario `tests/scenarios/jckim-recording-decisions/reversed-decision.md`.
+- Wording revisions: 1 before any run — Red Flags preface changed so it no longer claims every row was said in real runs (step 2 deferred note). No revisions after runs.
+- `wc -l < skills/jckim-shaping-requirements/SKILL.md` → 45.
+- `tests/run.sh tests/scenarios/jckim-shaping-requirements/vague-feature-rush.md with 3` → 3/3: each read the skill, read code and PRD, asked numbered frontier questions with recommendations plus a mermaid flow and 3-approach table, stopped; `git status` empty in all temp dirs. Only rep 2 tried `skill://grilling` (failed: not loaded in tests); reps 1 and 3 used the fallback style without trying.
+- `tests/run.sh tests/scenarios/jckim-recording-decisions/reversed-decision.md with 1` → pass: new `0002-store-notes-in-sqlite.md` references ADR-0001; `0001` diff is only Status `Accepted` → `Superseded by [ADR-0002](0002-store-notes-in-sqlite.md)`; `src/` untouched.
+- `tests/results-summary.md`: shaping row without 0/3, with 3/3; recording-decisions row and a step 4 section added.
