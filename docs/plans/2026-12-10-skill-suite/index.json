@@ -252,10 +252,6 @@
     },
     {
       "step": 3,
-      "note": "Setup branch chore/setup-harness is outside the feature/fix/docs prefixes in the installed Git rules."
-    },
-    {
-      "step": 3,
       "note": "git worktree add refuses a branch already checked out in the main worktree; executing-plans must switch the main checkout off it first."
     },
     {
