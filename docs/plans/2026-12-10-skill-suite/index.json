@@ -199,6 +199,18 @@
       "decision": "Plan workflow docs: commits on the feature branch are not counted as step commits",
       "why": "PRD and plan commits are intentional",
       "cost_if_wrong": "commit count rule needs rewording"
+    },
+    {
+      "step": "finish",
+      "decision": "PRD and plan stay uncommitted until jckim-executing-plans moves them into the worktree and commits them as the first docs: commit on the feature branch",
+      "why": "branch review: nothing committed them, so the clean-tree check stopped and the worktree lacked the plan; committing on main breaks the start-from-main rule",
+      "cost_if_wrong": "an extra docs: commit per plan; single-step work commits the PRD with the change"
+    },
+    {
+      "step": "finish",
+      "decision": "Per-step review runs on the staged diff before the commit; implementer does Update On Completion doc updates, controller owns index.json; .worktrees ignored via .git/info/exclude; PLAN.md Status set Approved/Completed; shaping hands settled expensive choices to jckim-recording-decisions",
+      "why": "branch review findings 2-7: one step = one commit, no dirty tree at finish, no commit on base, PRD Current State kept current",
+      "cost_if_wrong": "re-run executing-plans scenario after wording change"
     }
   ],
   "deferred": [

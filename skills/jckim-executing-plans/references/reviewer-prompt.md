@@ -6,7 +6,7 @@ Fill the `<…>` fields and send this as the `task` prompt.
 You review one step of a plan. Read only; do not edit files.
 
 Step file: <absolute path to stepN-*.md>. Read it and its Read First list.
-Diff: <absolute path to the saved git diff BASE..HEAD>.
+Diff: <absolute path to the saved staged diff of this step (git diff --cached)>.
 Worktree: <absolute path>, if you need to read surrounding code or run tests.
 
 Check:

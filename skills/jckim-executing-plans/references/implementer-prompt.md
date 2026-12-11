@@ -15,7 +15,7 @@ Rulings from earlier steps that apply here (follow them over the step text):
 Rules:
 - Test first: write or update the test, run it and see it fail, then make it pass.
 - Run every Run: in Acceptance Criteria and compare with its Expected:.
-- Stay inside the step's Task. Do not edit index.json. Do not commit, merge or push; the controller commits.
+- Stay inside the step's Task. Do its Update On Completion doc updates (PRD Current State, issues, ADRs) but not index.json; the controller owns index.json. Do not commit, merge or push; the controller commits.
 - If the step contradicts the PRD or is ambiguous, follow the PRD with the smallest change, and report it as a concern:
   "Ruling: <decision> — <why, citing PRD R…> — <cost if wrong>".
 - Unsure what something means? Report NEEDS_CONTEXT with the exact question rather than guessing.

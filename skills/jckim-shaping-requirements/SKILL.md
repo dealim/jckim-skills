@@ -21,10 +21,10 @@ Only these two, and only when you can point to the user's words:
 1. **Complete and single-path?** If the request already contains everything needed and there is only one reasonable way to do it, do it, say what you did, and stop here.
 2. **Read first.** Read the related code and the matching documents in `docs/memory/` (PRD, ADR, issues). Never ask what those already answer.
 3. **Interview.** Read `skill://grilling` and interview in its style, asking through the `ask` tool. If that skill cannot be read, do it yourself: ask the current frontier as numbered questions, each with your recommended answer, then wait.
-4. **Approaches.** Show 2-3 approaches with pros, cons, and your recommendation through the `ask` tool, and let the user choose.
+4. **Approaches.** Show 2-3 approaches with pros, cons, and your recommendation through the `ask` tool, and let the user choose. If the choice is expensive to reverse or sets a rule across many places, also read `jckim-recording-decisions` and record it.
 5. **Size.** Say how big the work is. Small change: one or two lines per PRD section. Large work: the full format.
-6. **Write the PRD** in `docs/memory/prd/`, following that folder's `AGENTS.md`, and ask for approval. If the repo has no `docs/memory/`, ask once whether to set it up with `jckim-setup-harness`.
-7. **Hand off.** Once approved, read `jckim-writing-plans` and pass it the approved PRD's path.
+6. **Write the PRD** in `docs/memory/prd/`, following that folder's `AGENTS.md`, and ask for approval. Leave it uncommitted; `jckim-executing-plans` commits it on the feature branch. If the repo has no `docs/memory/`, ask once whether to set it up with `jckim-setup-harness`.
+7. **Hand off.** Once approved, read `jckim-writing-plans` and pass it the approved PRD's path. Single-step work with no plan: commit the PRD with that work.
 
 Under time pressure, keep rounds short (fewest questions that settle the scope), but still ask. A tight first round plus approaches costs minutes; building the wrong thing costs the deadline.
 

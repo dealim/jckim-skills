@@ -37,7 +37,7 @@ The installed repo owns the format. Read `docs/plans/AGENTS.md` and `docs/plans/
    - Function bodies only when the name and tests do not settle the algorithm (e.g. a specific ordering rule). Never paste a whole implementation.
 5. **Write `index.json`.** Mark `"review": true` on every step whose `Produces` a later step consumes.
 6. **Self-check** (below). Fix every finding, then re-check.
-7. **Ask for approval** through the `ask` tool, giving the plan folder path. Do not touch product code before approval. Once approved, read `jckim-executing-plans` and pass it the plan folder.
+7. **Ask for approval** through the `ask` tool, giving the plan folder path. Do not touch product code before approval. Once approved, set `PLAN.md` `Status` to `Approved`, leave the plan and PRD uncommitted (`jckim-executing-plans` commits them on the feature branch), then read `jckim-executing-plans` and pass it the plan folder.
 
 ## Self-check
 

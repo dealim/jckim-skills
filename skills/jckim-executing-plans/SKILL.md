@@ -12,13 +12,14 @@ You are the controller. Implementer subagents write the code; you set up the wor
 ## Start
 
 1. **Approval.** The user said the plan is approved (or approved it just now). If nobody approved it, ask once through the `ask` tool, then never again.
-2. **Clean tree.** `git status --porcelain` must be empty. If not, ask the user through `ask` to commit or stash; do not do it for them.
+2. **Clean tree.** `git status --porcelain` may show only this plan's folder and the PRD it names, which `jckim-shaping-requirements` and `jckim-writing-plans` leave uncommitted. Anything else: ask the user through `ask` to commit or stash; do not do it for them.
 3. **Worktree.** If `git rev-parse --show-toplevel` is already under `.worktrees/`, stay there. Otherwise, from the repo root:
-   - `.gitignore` lacks `.worktrees/`? Add the line and commit it alone: `chore: ignore .worktrees`.
+   - `.worktrees/` not ignored? Add it to `.git/info/exclude`. Never commit on the base branch.
    - Branch name: `feature/<plan-name>` (or the prefix the repo `AGENTS.md` names). Plan name = plan folder name without the date.
    - Current checkout is the base (e.g. `main`): `git worktree add .worktrees/<branch> -b <branch>` creates the branch from HEAD.
    - The branch already exists and is not checked out: `git worktree add .worktrees/<branch> <branch>`.
    - The branch is checked out in the main checkout: git refuses to check it out twice. If that checkout is clean, `git switch <base>` there first, then add the worktree with the existing branch. If it is dirty, that is the clean-tree case in 2.
+   - Move the uncommitted plan folder and PRD from the original checkout into the same paths in the worktree, and commit them there alone: `docs: add <plan-name> PRD and plan`. The original checkout ends clean.
    - Every later command runs inside `.worktrees/<branch>`. Pass this absolute path to every subagent.
 4. **Baseline.** Run the repo's test command (from `AGENTS.md` or `package.json`) once in the worktree. Note failures that already exist so they are not blamed on a step.
 
@@ -32,7 +33,7 @@ Trust `index.json` and `git log`, not your memory of the conversation. Start at 
 
 Use the todo tool, one item per step, if you have one.
 
-1. Record `BASE=$(git rev-parse HEAD)` in the worktree.
+1. Confirm the worktree is clean at the start of the step (`git status --porcelain` empty), so every change after this belongs to the step.
 2. **Dispatch one implementer** with the `task` tool, filled from [references/implementer-prompt.md](references/implementer-prompt.md): worktree path, step file path, rulings from earlier steps that touch this step, report format. Do not paste the step text; the implementer reads the file and its `Read First`. Never run two implementer steps at once.
    - No subagent tool in this session? Do the step yourself here, following the same prompt. Never claim or simulate a dispatch that did not happen.
 3. **Handle the report.**
@@ -40,15 +41,15 @@ Use the todo tool, one item per step, if you have one.
    - `NEEDS_CONTEXT`: answer from the PRD, plan and code, and send it back to the same implementer.
    - `BLOCKED`: if the plan is wrong or ambiguous, rule (below) and send the ruling back. Stop only for the four reasons.
 4. **Verify yourself.** Do not trust the report. Run every `Run:` in the step's Acceptance Criteria in the worktree and compare the output with its `Expected:`. Also confirm the report shows a test that failed before the change and passes after it. Mismatch: send the exact command and output back to the same implementer, then verify again.
-5. **Record and commit.** Set the step's `status` to `completed` in `index.json`, then make one commit for the step: the step's changes plus `index.json`, nothing else. Stage the files by name (`git add <paths>`), never a sweep like `git add -A` that could pick up others' work. Message per the repo `AGENTS.md` (the step file's `Update On Completion` may name it). One step, one commit; never fold two steps together.
-6. **Review** only if the step has `"review": true` (below).
+5. **Review** only if the step has `"review": true` (below). It runs before the commit, so fixes land in the same commit.
+6. **Record and commit.** Set the step's `status` to `completed` in `index.json`, then make one commit for the step: the step's changes, the doc updates from its `Update On Completion` (PRD `Current State`, issues, ADRs), and `index.json` with its status, rulings and deferred entries. Nothing else. Stage the files by name (`git add <paths>`), never a sweep like `git add -A` that could pick up others' work. Message per the repo `AGENTS.md` (the step file's `Update On Completion` may name it). One step, one commit; never fold two steps together.
 7. Go straight to the next step. Do not report progress and wait, do not ask "shall I continue?".
 
 ## Review (`"review": true` only)
 
-1. `git diff $BASE..HEAD > <tmp>/step<N>.diff` (outside the worktree, e.g. `mktemp -d`).
+1. Stage the step's files by name, then `git diff --cached > <tmp>/step<N>.diff` (outside the worktree, e.g. `mktemp -d`).
 2. Dispatch a reviewer with `task`, filled from [references/reviewer-prompt.md](references/reviewer-prompt.md): step file path and diff file path.
-3. **Critical / Important:** send them verbatim to the same implementer, verify again (step 4 above), commit the fix as its own commit, re-review only the fix diff. At most 3 rounds. Still open after 3: decide each one yourself and record it as a ruling.
+3. **Critical / Important:** send them verbatim to the same implementer, verify again (step 4 above), and re-review only what the fix changed. At most 3 rounds. Still open after 3: decide each one yourself and record it as a ruling.
 4. **Minor:** append to `deferred` as `{ "step": N, "note": "…" }`. Do not fix.
 5. If the reviewer flags something the plan requires, that is a plan conflict: rule on it.
 
@@ -71,7 +72,7 @@ For these, ask through `ask` with the exact action and why. For anything else, d
 
 ## Finish
 
-1. Set the plan's top-level `status` to `completed` (commit it with the last step).
+1. Set the plan's top-level `status` to `completed` and `PLAN.md` `Status` to `Completed` (commit both with the last step).
 2. Final report: steps and their commits (`git log --oneline <base>..HEAD`), every `Run:` result, then **all** `rulings` and **all** `deferred` entries in full, not a summary.
 3. Read `jckim-finishing-branch` and follow it. Do not merge or push here.
 
